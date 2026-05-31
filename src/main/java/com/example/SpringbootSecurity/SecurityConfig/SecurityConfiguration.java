@@ -1,6 +1,7 @@
 package com.example.SpringbootSecurity.SecurityConfig;
 
 
+import com.example.SpringbootSecurity.JwtFilter;
 import com.example.SpringbootSecurity.Service.UserDetailsServiceimp;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -16,20 +17,25 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception{
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtFilter jwtFilter) throws Exception{
         http.csrf(csrf->csrf.disable());
         http.authorizeHttpRequests(req->req.requestMatchers("/user/save","/auth/signin").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/user/**").hasAnyRole("USER","ADMIN")
                 .anyRequest().authenticated());
-        http.formLogin(Customizer.withDefaults());
-        http.httpBasic(Customizer.withDefaults());
+
+
+
+        http.formLogin(form->form.disable());
+        http.httpBasic(basic->basic.disable());
+        http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         http.logout(Customizer.withDefaults());
         return http.build();
     }
